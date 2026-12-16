@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>校园课表提醒</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>📚 校园课表提醒</h1>
+      <p class="sub">上传课表/考试截图自动录入 · 上课/考试前 QQ邮箱消息栏提醒（类似灵动岛）<br>每个浏览器各自独立保存，互不影响</p>
+    </header>
+
+    <div id="alert" class="alert hidden"></div>
+
+    <section class="card">
+      <h2>① 课表截图导入</h2>
+      <p class="hint">上传教务系统或企业微信里的<b>周课表</b>截图（带「第N周」字样的那种），一次可传多张；系统会按周自动录入，并可在下方按周点击查看。</p>
+      <div class="row">
+        <input id="shot-files" type="file" accept="image/*" multiple>
+        <button id="btn-upload" class="primary">上传课表</button>
+      </div>
+      <p id="upload-status" class="status"></p>
+      <div id="upload-list" class="upload-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>② 手机推送（QQ邮箱）</h2>
+      <p class="hint">QQ邮箱网页版「设置 → 账户」开启 <b>POP3/SMTP 服务</b>并生成授权码，填下面三项；提醒会发到邮箱，手机装 <b>QQ邮箱 App</b> 或微信绑定「<b>QQ邮箱提醒</b>」即可消息栏弹出。</p>
+      <div class="row">
+        <input id="smtp-user" type="text" placeholder="QQ邮箱地址（如 123456@qq.com）">
+        <input id="smtp-pass" type="password" placeholder="SMTP 授权码">
+        <input id="mail-to" type="text" placeholder="收件邮箱（留空=发给自己）">
+      </div>
+      <p class="hint">提醒时间：上课提前 <input id="min-class" type="number" min="0" max="180" style="width:64px"> 分钟；考试提前 <input id="min-exam" type="number" min="0" max="1440" style="width:64px"> 分钟。</p>
+      <p class="hint">学期起始日（第1周周一，用于判断“本周是否上课”，留空=每周都提醒）：<input id="sem-start" type="date" style="width:160px"></p>
+      <button id="btn-save">保存设置</button>
+      <button id="btn-testpush">测试推送</button>
+      <span id="save-status" class="status"></span>
+    </section>
+
+    <section class="card">
+      <h2>③ 课表（点击周次查看）</h2>
+      <div class="addform">
+        <input id="c-name" type="text" placeholder="课程名*">
+        <input id="c-teacher" type="text" placeholder="教师">
+        <select id="c-day">
+          <option value="1">周一</option><option value="2">周二</option><option value="3">周三</option>
+          <option value="4">周四</option><option value="5">周五</option><option value="6">周六</option><option value="7">周日</option>
+        </select>
+        <input id="c-start" type="number" min="1" max="12" value="1" title="起始节">
+        <span class="dash">-</span>
+        <input id="c-end" type="number" min="1" max="12" value="2" title="结束节">
+        <input id="c-weeks" type="text" placeholder="周次(留空=每周)">
+        <input id="c-loc" type="text" placeholder="地点">
+        <button id="btn-add-course">添加课程</button>
+        <button id="btn-cancel-course" class="hidden">取消修改</button>
+      </div>
+      <p class="hint">「节次」为 1-12 节（上午1-4 / 下午5-8 / 晚上9-12）；「周次」如 1-16、1,3,5 或 1-16(双)，留空=每周。<br>小提示：<b>直接点击课表里的课程格子</b>，就能在原地修改名称、教师、星期、节次、地点并保存。</p>
+      <div class="weekstrip" id="weekstrip"></div>
+      <div class="tablewrap">
+        <table id="course-table">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>④ 考试安排</h2>
+      <div class="row">
+        <input id="exam-files" type="file" accept="image/*" multiple>
+        <button id="btn-upload-exam" class="primary">上传考试截图</button>
+        <button id="btn-exam-toggle">手动设置考试</button>
+      </div>
+      <p id="exam-upload-status" class="status"></p>
+      <div class="addform hidden" id="exam-form">
+        <input id="e-name" type="text" placeholder="科目*">
+        <input id="e-time" type="text" placeholder="时间* 如 2026-01-05 09:00">
+        <input id="e-loc" type="text" placeholder="地点">
+        <input id="e-seat" type="text" placeholder="座位">
+        <button id="btn-add-exam" class="primary">添加考试</button>
+        <button id="btn-cancel-exam" class="hidden">取消修改</button>
+      </div>
+      <p class="hint">手写考试截图可能识别不准；识别不到或需要修改时，点「手动设置考试」填写。</p>
+      <table id="exam-table" class="list-table">
+        <thead><tr><th>科目</th><th>时间</th><th>地点</th><th>座位</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
